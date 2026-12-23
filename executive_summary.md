@@ -34,7 +34,7 @@ The methodology demonstrates a practical implementation of technical AI governan
 ## Critical Findings
 
 ### Finding 1 — Significant Gender Classification Bias
-The baseline model achieves 65.5% overall accuracy but demonstrates severe performance disparity by gender. Female subjects are correctly classified at a 94.6% recall rate while male subjects are misclassified at a 51.4% rate. This disparity indicates the model has learned demographic shortcuts rather than generalizable classification features, creating unacceptable bias risk in any regulated deployment context.
+The baseline model achieves 65.5% overall accuracy but demonstrates severe performance disparity by gender. Male subjects are correctly classified at a 90.3% recall rate while female subjects are misclassified at a 56.1% rate. This disparity indicates the model has learned demographic shortcuts rather than generalizable classification features, creating unacceptable bias risk in any regulated deployment context.
 
 **Risk Level: High**  
 **Regulatory Implication:** Directly violates EU AI Act Article 10 data governance requirements and NYC Local Law 144 bias audit thresholds for employment AI systems.
@@ -42,7 +42,7 @@ The baseline model achieves 65.5% overall accuracy but demonstrates severe perfo
 ---
 
 ### Finding 2 — Extreme Adversarial Vulnerability
-A targeted Fast Gradient Sign Method (FGSM) attack with perturbation magnitude epsilon=0.1 — producing pixel changes invisible to the human eye — reduced model accuracy from 65.5% to 14.5%. This 51 percentage point degradation represents a critical security failure for any deployment where adversarial manipulation is possible, including law enforcement, access control, and hiring systems.
+An untargeted Fast Gradient Sign Method (FGSM) attack with perturbation magnitude epsilon=0.1 reduced model accuracy from 70.0% to 14.5%. This 55.5 percentage point degradation represents a critical security failure for any deployment where adversarial manipulation is possible, including law enforcement, access control, and hiring systems.
 
 **Risk Level: Critical**  
 **Regulatory Implication:** Directly conflicts with EU AI Act Article 15 accuracy and robustness requirements for high-risk AI systems.
@@ -50,7 +50,7 @@ A targeted Fast Gradient Sign Method (FGSM) attack with perturbation magnitude e
 ---
 
 ### Finding 3 — Demographic Performance Disparities by Race
-Fairness analysis across five racial categories (White, Black, Asian, Indian, Other) revealed significant TPR and FPR disparities. Underrepresented racial groups — particularly Indian and Other categories comprising 16.8% and 7.1% of the dataset respectively — demonstrated lower classification performance, a predictable consequence of training data imbalance.
+Fairness analysis across five racial categories (White, Black, Asian, Indian, Other) revealed significant TPR and FPR disparities. The model performed worst for Black subjects (TPR 0.222, against 0.419 to 0.600 for the other groups). Per-group test samples were small (6 to 141 images), so these gaps need confirming on the full dataset.
 
 **Risk Level: High**  
 **Regulatory Implication:** Constitutes actionable bias under NYC Local Law 144 and triggers documentation requirements under EU AI Act Article 13.
@@ -119,7 +119,7 @@ This assessment demonstrates that facial recognition AI systems require active g
 
 The NIST AI RMF provides an effective operational structure for conducting this type of assessment. Organizations deploying facial recognition in regulated contexts should treat this methodology as a minimum baseline for pre-deployment risk management, with ongoing monitoring and periodic re-assessment built into their AI governance programs.
 
-As EU AI Act high-risk AI system requirements enter full enforcement on August 2, 2026, organizations that have not conducted and documented this type of assessment face material regulatory exposure.
+With EU AI Act requirements for Annex III high-risk systems applying from December 2, 2027, organizations that have not conducted and documented this type of assessment by then face material regulatory exposure.
 
 ---
 

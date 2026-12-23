@@ -19,7 +19,7 @@ This SOP establishes procedures for conducting bias audits of the facial recogni
 - Identify, measure, and mitigate algorithmic bias across demographic groups
 - Assess disparate impact and ensure fairness in model predictions
 - Maintain compliance with NIST AI RMF, EU AI Act Article 10 (Data Governance), Article 15 (Accuracy), NYC Local Law 144
-- Document known vulnerabilities: training data imbalance (42.5% White overrepresentation), adversarial vulnerability (FGSM attack degradation 65.5%→14.5%), and TPR gender disparity
+- Document known vulnerabilities: training data imbalance (42.5% White overrepresentation), adversarial vulnerability (FGSM attack degradation 70.0%→14.5%), and TPR gender disparity
 
 ---
 
@@ -279,7 +279,7 @@ This SOP establishes procedures for conducting bias audits of the facial recogni
    - Perturbation budgets: ε = [0.01, 0.05, 0.1, 0.3]
    - Apply to stratified test set (n≥1000 per group)
    
-   - **Known Vulnerability**: Baseline accuracy 65.5% → 14.5% under FGSM
+   - **Known Vulnerability**: Baseline accuracy 70.0% → 14.5% under FGSM
    
    - **Evidence Required**:
      - Accuracy degradation curves per epsilon value
