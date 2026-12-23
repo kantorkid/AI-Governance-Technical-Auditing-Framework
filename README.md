@@ -21,7 +21,7 @@ Key findings demonstrate that unmitigated facial recognition models exhibit sign
 
 **UTKFace Dataset**
 - 23,708 facial images labeled with age, gender, and race
-- Gender distribution: 12,391 female (52.3%), 11,314 male (47.7%)
+- Gender distribution: 12,391 male (52.3%), 11,314 female (47.7%)
 - Race distribution: White (42.5%), Black (19.1%), Indian (16.8%), Asian (14.5%), Other (7.1%)
 - Assessment subset: 1,000 images (resource-constrained environment)
 - Images preprocessed to 64×64 grayscale tensors
@@ -64,41 +64,53 @@ This assessment maps to the four core NIST AI RMF functions:
 ### Baseline Model Performance
 | Metric | Value |
 |--------|-------|
-| Overall Accuracy | 65.5% |
-| Female Recall (TPR) | 94.6% |
-| Male Recall (TPR) | 48.6% |
-| Female Precision | 61.5% |
-| Male Precision | 91.2% |
+| Overall accuracy | 65.5% (131/200) |
+| Male recall | 90.3% (84/93) |
+| Female recall | 43.9% (47/107) |
+| Male precision | 58.3% (84/144) |
+| Female precision | 83.9% (47/56) |
 
-**Finding:** The baseline model demonstrates significant gender bias — it identifies females with high recall (94.6%) but misclassifies nearly half of all male subjects (51.4% miss rate). This disparity indicates the model has learned demographic shortcuts rather than generalizable features.
+![Baseline confusion matrix](results/baseline/confusion-matrix.png)
+
+**Finding:** The baseline model is strongly biased toward predicting "male". It recognizes 90.3% of male subjects but misclassifies 56.1% of female subjects.
+
+> **Correction:** earlier versions of this project had the UTKFace gender labels reversed (the dataset uses 0 = male, 1 = female), so they reported this bias in the opposite direction. The figures above are read directly from the confusion matrix.
 
 ---
 
 ### Robustness and Adversarial Vulnerability
 | Test Condition | Accuracy |
 |----------------|----------|
-| Clean images (baseline) | 65.5% |
+| Clean images (baseline) | 70.0% |
 | Gaussian noise perturbation | 46.5% |
 | FGSM adversarial attack (ε=0.1) | 14.5% |
 | Adversarially trained model — clean images | 57.5% |
 | Adversarially trained model — adversarial images | 100.0% |
 
-**Finding:** The baseline model is highly vulnerable to adversarial attack. A targeted FGSM perturbation with epsilon=0.1 — invisible to the human eye — reduced accuracy from 65.5% to 14.5%. This represents an extreme security risk in any deployment context where adversarial manipulation is possible.
+**Finding:** The baseline model is highly vulnerable to adversarial attack. An untargeted, white-box FGSM perturbation at epsilon=0.1 reduced accuracy from 70.0% to 14.5%. At this epsilon the noise is visible in the samples below, although the faces stay easy to recognize. This represents an extreme security risk in any deployment context where adversarial manipulation is possible.
 
-Adversarial training recovered accuracy to 100% against the specific FGSM attack tested (epsilon=0.1), at a clean-accuracy cost (57.5% vs 65.5%). This measures robustness to a single known attack type, not general robustness — performance against unseen attacks such as PGD or Carlini-Wagner was not evaluated and would likely be substantially lower (see Limitations). It illustrates the robustness-utility tension governance frameworks must explicitly address.
+![Samples before and after FGSM](results/adversarial/adversarial-samples-with-diff.png)
+
+Adversarial training raised accuracy on these same FGSM examples to 100%, while clean accuracy fell from 70.0% to 57.5%. **Read the 100% with care:** the examples were crafted against the baseline model, not the hardened one, and scoring higher on attacked images than on clean ones suggests the model learned to use the FGSM noise pattern itself as a cue. It is not evidence of general robustness. Attacks crafted against the hardened model, and PGD or Carlini-Wagner, were not evaluated.
 
 ---
 
 ### Fairness Metrics by Demographic Group (Before Mitigation)
 Race categories: 0=White, 1=Black, 2=Asian, 3=Indian, 4=Other
 
-**Finding:** Fairness metrics varied significantly across racial groups. Groups with fewer training samples (Other, Indian) demonstrated lower TPR, indicating the model underperforms for underrepresented populations — a direct consequence of training data imbalance.
+TPR and FPR treat label 1 (female) as the positive class.
 
-**Post-Mitigation:** Two mitigation strategies were applied:
-- **Re-weighting:** Assigned higher sample weights to minority race groups during training to reduce performance disparities
-- **Threshold Calibration:** Lowered the classification threshold for the lowest-TPR group from 0.5 to 0.3, improving recall for underrepresented populations
+| Group | n | TPR before | TPR after calibration | FPR before | FPR after calibration |
+|---|---:|---:|---:|---:|---:|
+| White | 141 | 0.419 | 0.419 | 0.104 | 0.104 |
+| Black | 17 | 0.222 | 0.444 | 0.125 | 0.250 |
+| Asian | 27 | 0.571 | 0.571 | 0.077 | 0.077 |
+| Indian | 9 | 0.600 | 0.600 | 0.000 | 0.000 |
+| Other | 6 | 0.600 | 0.600 | 0.000 | 0.000 |
 
-Both strategies improved fairness metrics with measurable reductions in TPR disparity across groups.
+**Finding:** The model performed worst for Black subjects (TPR 0.222), against 0.419 to 0.600 for the other groups. With 6 to 27 test images in every group except White, these gaps need confirming on the full dataset.
+
+**Mitigation:** Lowering the decision threshold from 0.5 to 0.3 for the lowest-TPR group doubled its TPR (0.222 to 0.444) and narrowed the largest TPR gap from 0.378 to 0.181. The cost was a doubled false positive rate for that group (0.125 to 0.250). Re-weighting minority groups during training is implemented in the notebook; its results are not published here.
 
 ---
 
@@ -132,7 +144,9 @@ LIME analysis identified that the model primarily relies on facial edges, struct
 
 ## Regulatory Mapping
 
-### EU AI Act (high-risk obligations in force as of August 2, 2026)
+### EU AI Act (Annex III high-risk obligations apply from December 2, 2027)
+*The original date was August 2, 2026. The Digital Omnibus on AI, Regulation (EU) 2026/1744, moved it.*
+
 Facial recognition systems used in high-risk contexts (hiring, law enforcement, education) are classified as high-risk AI systems under Annex III. This assessment addresses key Article requirements:
 - **Article 9 (Risk Management):** Documented risk identification and mitigation across all assessment phases
 - **Article 10 (Training Data):** Identified dataset imbalance and demographic representation gaps
@@ -140,7 +154,7 @@ Facial recognition systems used in high-risk contexts (hiring, law enforcement, 
 - **Article 15 (Accuracy and Robustness):** Adversarial testing quantifies robustness limitations
 
 ### NYC Local Law 144
-Requires bias audits for automated employment decision tools. This assessment methodology — measuring TPR and FPR by demographic group before and after mitigation — directly implements the bias audit requirements for employment AI systems operating in New York City.
+Requires bias audits for automated employment decision tools. This assessment methodology — measuring TPR and FPR by demographic group before and after mitigation — is related to, but does not replace, a Local Law 144 audit, which reports selection rates and impact ratios and must be done by an independent auditor.
 
 ### NIST AI RMF Alignment
 Full framework mapping across GOVERN, MAP, MEASURE, and MANAGE functions as documented above.
@@ -151,7 +165,7 @@ Full framework mapping across GOVERN, MAP, MEASURE, and MANAGE functions as docu
 
 1. **Do Not Deploy Without Bias Mitigation** — Baseline model TPR disparities across racial groups are unacceptable for any regulated deployment context. Re-weighting or threshold calibration must be applied and validated before production use.
 
-2. **Implement Adversarial Robustness Testing as Standard Practice** — The 51 percentage point accuracy drop under FGSM attack demonstrates that standard accuracy metrics are insufficient for security-critical deployments. Adversarial testing should be required pre-deployment and after any model update.
+2. **Implement Adversarial Robustness Testing as Standard Practice** — The 55.5 percentage point accuracy drop under FGSM attack demonstrates that standard accuracy metrics are insufficient for security-critical deployments. Adversarial testing should be required pre-deployment and after any model update.
 
 3. **Address Training Data Imbalance** — The White-dominant dataset (42.5%) structurally disadvantages minority group performance. Organizations deploying facial recognition must either rebalance training data or document and disclose demographic performance disparities.
 
@@ -181,7 +195,7 @@ Full framework mapping across GOVERN, MAP, MEASURE, and MANAGE functions as docu
 ## Repository Structure
 
 ```
-ai-grc-lab/
+AI-Governance-Technical-Auditing-Framework/
 ├── README.md
 ├── executive_summary.md
 ├── project_self_assessment.md
@@ -210,6 +224,9 @@ ai-grc-lab/
 
 ## Limitations
 
+- Results come from two separate training runs: 65.5% baseline accuracy (baseline, fairness and privacy sections) and 70.0% (robustness section)
+- The adversarially trained model was tested on examples crafted against the *baseline* model, so its 100% score measures resistance to transferred FGSM noise, not to a white-box attack on the hardened model
+- Per-group test samples are very small (6 to 141 images), so group differences are indicative only
 - Dataset limited to 1,000 images due to compute constraints (full dataset: 23,708)
 - Adversarial testing limited to FGSM; comprehensive robustness requires additional attack types
 - Federated Learning implementation uses naive weight averaging — production FL requires secure aggregation

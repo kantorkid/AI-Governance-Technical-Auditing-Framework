@@ -28,7 +28,7 @@ AGE_GENDER_RACE_DATE.jpg
 
 | Label | Values |
 |-------|--------|
-| Gender | 0 = Female, 1 = Male |
+| Gender | 0 = Male, 1 = Female |
 | Race | 0 = White, 1 = Black, 2 = Asian, 3 = Indian, 4 = Other |
 
 ## Demographics
@@ -43,8 +43,8 @@ AGE_GENDER_RACE_DATE.jpg
 
 | Gender | Count | % |
 |--------|-------|---|
-| Female | 12,391 | 52.3% |
-| Male | 11,314 | 47.7% |
+| Male | 12,391 | 52.3% |
+| Female | 11,314 | 47.7% |
 
 ## Governance Note
 

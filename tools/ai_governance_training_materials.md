@@ -25,7 +25,7 @@ AI systems are now subject to binding legal requirements in multiple jurisdictio
 | Colorado AI Act | Any org making consequential AI decisions in CO | Risk assessment, human oversight |
 | GDPR | Any org processing EU personal data in AI | Data minimization, DPIA, individual rights |
 
-**The enforcement reality:** The EU AI Act entered full enforcement on August 2, 2026. Penalties reach €35 million or 7% of global annual revenue for serious violations. Non-compliance is no longer a theoretical risk.
+**The enforcement reality:** The EU AI Act applies in stages. Prohibited practices have been banned since February 2, 2025, and obligations for Annex III high-risk systems apply from December 2, 2027. Penalties reach €35 million or 7% of global annual revenue for serious violations. Non-compliance is no longer a theoretical risk.
 
 ### 1.2 Why IT Teams Are in the Critical Path
 
